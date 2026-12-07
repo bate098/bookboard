@@ -1,0 +1,101 @@
+country_name,iso_code
+"United States","US"
+
+"United Kingdom","GB"
+"England",
+"Scotland",
+"Wales",
+"Northern Ireland",
+
+"Ireland","IE"
+"Canada","CA"
+"Australia","AU"
+"New Zealand","NZ"
+
+"Austria","AT"
+"Czechia","CZ"
+"Denmark","DK"
+"France","FR"
+"Germany","DE"
+"Greece","GR"
+"Hungary","HU"
+"Iceland","IS"
+"Italy","IT"
+"Norway","NO"
+"Poland","PL"
+"Portugal","PT"
+"Romania","RO"
+"Russia","RU"
+"Spain","ES"
+"Sweden","SE"
+"Switzerland","CH"
+"Ukraine","UA"
+
+"Turkey","TR"
+"Iran","IR"
+"Afghanistan","AF"
+"Palestine","PS"
+"Israel","IL"
+"Lebanon","LB"
+"Iraq","IQ"
+"Saudi Arabia","SA"
+"Yemen","YE"
+
+"Uzbekistan","UZ"
+
+"India","IN"
+"Pakistan","PK"
+"Bangladesh","BD"
+"Sri Lanka","LK"
+
+"China","CN"
+"Japan","JP"
+"South Korea","KR"
+"Philippines","PH"
+"Taiwan","TW"
+"Vietnam","VN"
+"Indonesia","ID"
+"Malaysia","MY"
+"Thailand","TH"
+"Myanmar","MM"
+
+"Nigeria","NG"
+"South Africa","ZA"
+"Egypt","EG"
+"Algeria","DZ"
+"Kenya","KE"
+"Tanzania","TZ"
+"Ghana","GH"
+"Senegal","SN"
+"Sudan","SD"
+"Angola","AO"
+"Ethiopia","ET"
+"Morocco","MA"
+"Uganda","UG"
+"Democratic Republic of the Congo","CD"
+"Mozambique","MZ"
+"Madagascar","MG"
+"Cote d'Ivoire","CI"
+
+"Brazil","BR"
+"Mexico","MX"
+"Argentina","AR"
+"Chile","CL"
+"Peru","PE"
+"Cuba","CU"
+"Uruguay","UY"
+"Venezuela","VE"
+"Guatemala","GT"
+"Nicaragua","NI"
+"Colombia","CO"
+"Jamaica","JM"
+"Saint Lucia","LC"
+"Trinidad and Tobago","TT"
+
+"Persia",
+"Sumer",
+"Ancient Greece",
+"Rome",
+"Czechoslovakia","CSHH"
+"Soviet Union","SUHH"
+"Yugoslavia","YUCS"

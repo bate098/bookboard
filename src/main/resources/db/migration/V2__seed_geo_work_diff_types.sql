@@ -2,8 +2,7 @@ INSERT INTO geo_types (name) VALUES
     ('American'),
     ('British'),
     ('European'),
-    ('World')
-ON CONFLICT (name) DO NOTHING;
+    ('World');
 
 INSERT INTO work_categories (name) VALUES
     ('Long Fiction'),
@@ -11,8 +10,7 @@ INSERT INTO work_categories (name) VALUES
     ('Drama'),
     ('Poetry'),
     ('Nonfiction'),
-    ('Misc')
-ON CONFLICT (name) DO NOTHING;
+    ('Misc');
 
 INSERT INTO work_types (name, base_points, category) VALUES
     ('Novel', 20, 'Long Fiction'),
@@ -24,13 +22,11 @@ INSERT INTO work_types (name, base_points, category) VALUES
     ('Epic Poem', 20, 'Poetry'),
     ('Essay', 10, 'Nonfiction'),
     ('Essay Collection', 20, 'Nonfiction'),
-    ('Graphic Novel', 10, 'Misc')
-ON CONFLICT (name) DO NOTHING;
+    ('Graphic Novel', 10, 'Misc');
 
 INSERT INTO difficulties (level) VALUES
     ('Novice'),
     ('Medium'),
     ('Regionals'),
-    ('Nationals')
-ON CONFLICT (level) DO NOTHING;
+    ('Nationals');
 

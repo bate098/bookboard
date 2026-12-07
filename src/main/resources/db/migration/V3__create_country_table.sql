@@ -1,7 +1,7 @@
 CREATE TABLE countries (
                         id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
                         name        TEXT UNIQUE NOT NULL,
-                        iso_code    TEXT UNIQUE CHECK (iso_code ~ '^([A-Z]{2}|[A-Z]{4})$')
+                        iso_code    VARCHAR(4) UNIQUE CHECK (iso_code ~ '^([A-Z]{2}|[A-Z]{4})$')
 );
 
 CREATE TABLE author_countries (
