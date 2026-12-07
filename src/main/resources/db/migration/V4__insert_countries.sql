@@ -1,5 +1,4 @@
-INSERT INTO countries (iso_code, name)
-VALUES
+INSERT INTO countries (iso_code, name) VALUES
     ('US', 'United States'), --AMER
     ('GB', 'United Kingdom'), --BRIT
     (NULL, 'England'),

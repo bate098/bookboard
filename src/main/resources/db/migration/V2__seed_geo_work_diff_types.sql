@@ -24,7 +24,7 @@ INSERT INTO work_types (name, base_points, category) VALUES
     ('Essay Collection', 20, 'Nonfiction'),
     ('Graphic Novel', 10, 'Misc');
 
-INSERT INTO difficulties (level) VALUES
+INSERT INTO difficulties (difficulty_level) VALUES
     ('Novice'),
     ('Medium'),
     ('Regionals'),
