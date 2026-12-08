@@ -1,7 +1,7 @@
 package com.bucketobate.bookboard.controller;
 
-import com.bucketobate.bookboard.model.Work;
 import com.bucketobate.bookboard.dto.WorkRequest;
+import com.bucketobate.bookboard.dto.WorkResponse;
 import com.bucketobate.bookboard.service.WorkService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -27,24 +27,24 @@ public class WorkController {
     }
 
     @GetMapping
-    public List<Work> getAll() {
-        return workService.findAll();
+    public List<WorkResponse> getAll() {
+        return workService.findAll().stream().map(WorkResponse::from).toList();
     }
 
     @GetMapping("/{id}")
-    public Work getById(@PathVariable Long id) {
-        return workService.findById(id);
+    public WorkResponse getById(@PathVariable Long id) {
+        return WorkResponse.from(workService.findById(id));
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Work create(@RequestBody WorkRequest request) {
-        return workService.create(request);
+    public WorkResponse create(@RequestBody WorkRequest request) {
+        return WorkResponse.from(workService.create(request));
     }
 
     @PutMapping("/{id}")
-    public Work update(@PathVariable Long id, @RequestBody WorkRequest request) {
-        return workService.update(id, request);
+    public WorkResponse update(@PathVariable Long id, @RequestBody WorkRequest request) {
+        return WorkResponse.from(workService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
