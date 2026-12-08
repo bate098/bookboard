@@ -10,6 +10,7 @@ INSERT INTO countries (iso_code, name) VALUES
     ('AU', 'Australia'),
     ('NZ', 'New Zealand'),
     ('AT', 'Austria'), --EURO
+    ('BE', 'Belgium'),
     ('CZ', 'Czechia'),
     ('DK', 'Denmark'),
     ('FR', 'France'),
@@ -18,6 +19,7 @@ INSERT INTO countries (iso_code, name) VALUES
     ('HU', 'Hungary'),
     ('IS', 'Iceland'),
     ('IT', 'Italy'),
+    ('LT', 'Lithuania'),
     ('NO', 'Norway'),
     ('PL', 'Poland'),
     ('PT', 'Portugal'),
@@ -37,6 +39,7 @@ INSERT INTO countries (iso_code, name) VALUES
     ('SA', 'Saudi Arabia'),
     ('YE', 'Yemen'),
     ('UZ', 'Uzbekistan'), --Central Asia
+    ('KG','Kyrgyzstan'),
     ('IN', 'India'), --South Asia
     ('PK', 'Pakistan'),
     ('BD', 'Bangladesh'),
@@ -68,6 +71,7 @@ INSERT INTO countries (iso_code, name) VALUES
     ('MZ', 'Mozambique'),
     ('MG', 'Madagascar'),
     ('CI', 'Cote d''Ivoire'),
+    ('ZW', 'Zimbabwe'),
     ('BR', 'Brazil'), --South America
     ('MX', 'Mexico'),
     ('AR', 'Argentina'),

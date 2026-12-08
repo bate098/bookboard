@@ -1,5 +1,7 @@
 package com.bucketobate.bookboard.dto;
 
-public record WorkRequest(String title, String authorName, String geoTypeName, String workTypeName,
+import java.util.List;
+
+public record WorkRequest(String title, List<String> authorNames, String geoTypeName, String workTypeName,
                           String difficultyName, String pubLanguageName) {
 }

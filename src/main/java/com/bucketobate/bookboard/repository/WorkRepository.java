@@ -11,7 +11,8 @@ public interface WorkRepository extends JpaRepository<Work, Long> {
 
     List<Work> findByWorkTypeName(String workType);
 
-    List<Work> findByAuthorName(String author);
+    // Matches any work where one of its authors has this name
+    List<Work> findDistinctByAuthorsName(String author);
 
     List<Work> findByDifficultyName(String difficulty);
 

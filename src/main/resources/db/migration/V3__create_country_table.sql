@@ -7,14 +7,14 @@ CREATE TABLE countries (
 CREATE TABLE author_countries (
                         author_id       BIGINT REFERENCES authors(id),
                         country_id      BIGINT REFERENCES countries(id),
-                        relationship    TEXT,       -- 'birth', 'citizenship', 'residence', 'primary_identity'
-                        is_primary      BOOLEAN,
+                        relationship    TEXT CHECK (relationship IN ('birth','citizenship','residence','primary_identity')),
+                        is_primary      BOOLEAN NOT NULL DEFAULT false,
                         PRIMARY KEY (author_id, country_id, relationship)
 );
 
 CREATE TABLE work_countries (
                         work_id      BIGINT REFERENCES works(id),
                         country_id   BIGINT REFERENCES countries(id),
-                        relationship TEXT,        -- 'setting', 'first_published'
+                        relationship TEXT CHECK (relationship IN ('setting','first_published')),        -- 'setting', 'first_published'
                         PRIMARY KEY (work_id, country_id, relationship)
 );

@@ -31,7 +31,6 @@ CREATE SEQUENCE works_seq START WITH 1 INCREMENT BY 50;
 CREATE TABLE works (
                         id              BIGINT PRIMARY KEY DEFAULT nextval('works_seq'),
                         title           TEXT NOT NULL,
-                        author_id       BIGINT NOT NULL REFERENCES authors(id) ON DELETE RESTRICT,
                         geo_type        VARCHAR(20) NOT NULL REFERENCES geo_types(name) ON UPDATE CASCADE,
                         work_type       VARCHAR(30) NOT NULL REFERENCES work_types(name) ON UPDATE CASCADE,
                         difficulty      VARCHAR(10) NOT NULL REFERENCES difficulties(name) ON UPDATE CASCADE,
@@ -40,4 +39,12 @@ CREATE TABLE works (
 
 ALTER SEQUENCE works_seq OWNED BY works.id;
 
-CREATE INDEX idx_works_author_id ON works(author_id);
+CREATE TABLE work_authors (
+                        work_id         BIGINT NOT NULL REFERENCES works(id) ON DELETE CASCADE,
+                        author_id       BIGINT NOT NULL REFERENCES authors(id) ON DELETE RESTRICT,
+                        author_order    INTEGER NOT NULL CHECK (author_order >= 0),
+                        PRIMARY KEY (work_id, author_id),
+                        CONSTRAINT uq_work_authors_order UNIQUE (work_id, author_order) DEFERRABLE INITIALLY DEFERRED
+);
+
+CREATE INDEX idx_work_authors_author_id ON work_authors(author_id);

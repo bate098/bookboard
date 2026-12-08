@@ -18,6 +18,7 @@ import com.bucketobate.bookboard.repository.WorkTypeRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashSet;
 import java.util.List;
 
 @Service
@@ -52,12 +53,11 @@ public class WorkService {
         this.languageRepository = l;
     }
 
-    private record ResolvedRefs(Author author, GeoType geoType, WorkType workType,
+    private record ResolvedRefs(List<Author> authors, GeoType geoType, WorkType workType,
                                 Difficulty difficulty, Language language) {}
 
     private ResolvedRefs resolveRefs(WorkRequest request) {
-        Author author = authorRepository.findByName(request.authorName())
-                .orElseGet(() -> authorRepository.save(new Author(request.authorName())));
+        List<Author> authors = resolveAuthors(request.authorNames());
 
         GeoType geoType = geoTypeRepository.findById(request.geoTypeName())
                 .orElseThrow(() -> new IllegalArgumentException("Unknown geo type: " + request.geoTypeName()));
@@ -70,7 +70,25 @@ public class WorkService {
 
         Language pubLanguage = languageRepository.findByName(request.pubLanguageName())
                 .orElseThrow(() -> new IllegalArgumentException("Unknown pub language: " + request.pubLanguageName()));
-        return new ResolvedRefs(author, geoType, workType, difficulty, pubLanguage);
+        return new ResolvedRefs(authors, geoType, workType, difficulty, pubLanguage);
+    }
+
+    // Finds or creates each author, keeping the order given in the request
+    private List<Author> resolveAuthors(List<String> authorNames) {
+        if (authorNames == null || authorNames.isEmpty()) {
+            throw new IllegalArgumentException("A work needs at least one author");
+        }
+        if (authorNames.stream().anyMatch(name -> name == null || name.isBlank())) {
+            throw new IllegalArgumentException("Author names can't be blank");
+        }
+        if (new HashSet<>(authorNames).size() != authorNames.size()) {
+            throw new IllegalArgumentException("Duplicate author in: " + authorNames);
+        }
+
+        return authorNames.stream()
+                .map(name -> authorRepository.findByName(name)
+                        .orElseGet(() -> authorRepository.save(new Author(name))))
+                .toList();
     }
 
     public List<Work> findAll() {
@@ -91,7 +109,7 @@ public class WorkService {
     }
 
     public List<Work> findByAuthorName(String author) {
-        return workRepository.findByAuthorName(author);
+        return workRepository.findDistinctByAuthorsName(author);
     }
 
     public List<Work> findByDifficultyName(String difficulty) {
@@ -102,10 +120,11 @@ public class WorkService {
         return workRepository.findByPubLanguageName(pubLanguage);
     }
 
+    @Transactional
     public Work create(WorkRequest request) {
         ResolvedRefs refs = resolveRefs(request);
 
-        return workRepository.save(new Work(request.title(), refs.author(), refs.geoType(), refs.workType(),
+        return workRepository.save(new Work(request.title(), refs.authors(), refs.geoType(), refs.workType(),
                 refs.difficulty(), refs.language()));
     }
 
@@ -115,7 +134,7 @@ public class WorkService {
 
         Work work = findById(id);
         work.setTitle(request.title());
-        work.setAuthor(refs.author());
+        work.setAuthors(refs.authors());
         work.setGeoType(refs.geoType());
         work.setWorkType(refs.workType());
         work.setDifficulty(refs.difficulty());
