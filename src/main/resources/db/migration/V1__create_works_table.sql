@@ -13,7 +13,7 @@ CREATE TABLE work_types (
 );
 
 CREATE TABLE difficulties (
-                        difficulty_level       VARCHAR(10) PRIMARY KEY
+                        name       VARCHAR(10) PRIMARY KEY
 );
 
 CREATE TABLE languages (
@@ -34,7 +34,7 @@ CREATE TABLE works (
                         author_id       BIGINT NOT NULL REFERENCES authors(id) ON DELETE RESTRICT,
                         geo_type        VARCHAR(20) NOT NULL REFERENCES geo_types(name) ON UPDATE CASCADE,
                         work_type       VARCHAR(30) NOT NULL REFERENCES work_types(name) ON UPDATE CASCADE,
-                        difficulty      VARCHAR(10) NOT NULL REFERENCES difficulties(difficulty_level) ON UPDATE CASCADE,
+                        difficulty      VARCHAR(10) NOT NULL REFERENCES difficulties(name) ON UPDATE CASCADE,
                         pub_language    VARCHAR(20) NOT NULL REFERENCES languages(name) ON UPDATE CASCADE
 );
 

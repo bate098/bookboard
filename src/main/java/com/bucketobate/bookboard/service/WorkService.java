@@ -1,13 +1,18 @@
 package com.bucketobate.bookboard.service;
 
 import com.bucketobate.bookboard.model.Author;
+import com.bucketobate.bookboard.model.Difficulty;
 import com.bucketobate.bookboard.model.GeoType;
 import com.bucketobate.bookboard.dto.WorkRequest;
+import com.bucketobate.bookboard.model.Language;
 import com.bucketobate.bookboard.model.Work;
 import com.bucketobate.bookboard.exception.WorkNotFoundException;
 import com.bucketobate.bookboard.model.WorkType;
 import com.bucketobate.bookboard.repository.AuthorRepository;
+import com.bucketobate.bookboard.repository.CountryRepository;
+import com.bucketobate.bookboard.repository.DifficultyRepository;
 import com.bucketobate.bookboard.repository.GeoTypeRepository;
+import com.bucketobate.bookboard.repository.LanguageRepository;
 import com.bucketobate.bookboard.repository.WorkRepository;
 import com.bucketobate.bookboard.repository.WorkTypeRepository;
 import org.springframework.stereotype.Service;
@@ -22,6 +27,10 @@ public class WorkService {
     private final AuthorRepository authorRepository;
     private final GeoTypeRepository geoTypeRepository;
     private final WorkTypeRepository workTypeRepository;
+    private final CountryRepository countryRepository;
+    private final DifficultyRepository difficultyRepository;
+    private final LanguageRepository languageRepository;
+
 
     /*
     private final List<Book> books = new ArrayList<>(
@@ -32,14 +41,19 @@ public class WorkService {
     );
     */
 
-    public WorkService(WorkRepository w, AuthorRepository a, GeoTypeRepository g, WorkTypeRepository wt) {
+    public WorkService(WorkRepository w, AuthorRepository a, GeoTypeRepository g, WorkTypeRepository wt,
+                       CountryRepository c, DifficultyRepository d, LanguageRepository l) {
         this.workRepository = w;
         this.authorRepository = a;
         this.geoTypeRepository = g;
         this.workTypeRepository = wt;
+        this.countryRepository = c;
+        this.difficultyRepository = d;
+        this.languageRepository = l;
     }
 
-    private record ResolvedRefs(Author author, GeoType geoType, WorkType workType) {}
+    private record ResolvedRefs(Author author, GeoType geoType, WorkType workType,
+                                Difficulty difficulty, Language language) {}
 
     private ResolvedRefs resolveRefs(WorkRequest request) {
         Author author = authorRepository.findByName(request.authorName())
@@ -51,7 +65,12 @@ public class WorkService {
         WorkType workType = workTypeRepository.findById(request.workTypeName())
                 .orElseThrow(() -> new IllegalArgumentException("Unknown work type: " + request.workTypeName()));
 
-        return new ResolvedRefs(author, geoType, workType);
+        Difficulty difficulty = difficultyRepository.findByName(request.difficultyName())
+                .orElseThrow(() -> new IllegalArgumentException("Unknown difficulty: " + request.difficultyName()));
+
+        Language pubLanguage = languageRepository.findByName(request.pubLanguageName())
+                .orElseThrow(() -> new IllegalArgumentException("Unknown pub language: " + request.pubLanguageName()));
+        return new ResolvedRefs(author, geoType, workType, difficulty, pubLanguage);
     }
 
     public List<Work> findAll() {
@@ -66,7 +85,8 @@ public class WorkService {
     public Work create(WorkRequest request) {
         ResolvedRefs refs = resolveRefs(request);
 
-        return workRepository.save(new Work(request.title(), refs.author(), refs.geoType(), refs.workType()));
+        return workRepository.save(new Work(request.title(), refs.author(), refs.geoType(), refs.workType(),
+                refs.difficulty(), refs.language()));
     }
 
     @Transactional
@@ -78,6 +98,8 @@ public class WorkService {
         work.setAuthor(refs.author());
         work.setGeoType(refs.geoType());
         work.setWorkType(refs.workType());
+        work.setDifficultyLevel(refs.difficulty());
+        work.setPubLanguage(refs.language());
         return workRepository.save(work);
     }
 
