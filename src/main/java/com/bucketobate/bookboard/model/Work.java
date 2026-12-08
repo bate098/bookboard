@@ -64,8 +64,8 @@ public class Work {
     public void setGeoType(GeoType geoType) { this.geoType = geoType; }
     public WorkType getWorkType() { return workType; }
     public void setWorkType(WorkType workType) { this.workType = workType; }
-    public Difficulty getDifficultyLevel() { return difficulty; }
-    public void setDifficultyLevel(Difficulty difficulty_level) {
+    public Difficulty getDifficulty() { return difficulty; }
+    public void setDifficulty(Difficulty difficulty_level) {
         this.difficulty = difficulty_level;
     }
     public Language getPubLanguage() { return pubLanguage; }

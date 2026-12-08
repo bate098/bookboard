@@ -82,6 +82,26 @@ public class WorkService {
                 .orElseThrow(() -> new WorkNotFoundException(id));
     }
 
+    public List<Work> findByGeoTypeName(String geoType) {
+        return workRepository.findByGeoTypeName(geoType);
+    }
+
+    public List<Work> findByWorkTypeName(String workType) {
+        return workRepository.findByWorkTypeName(workType);
+    }
+
+    public List<Work> findByAuthorName(String author) {
+        return workRepository.findByAuthorName(author);
+    }
+
+    public List<Work> findByDifficultyName(String difficulty) {
+        return workRepository.findByDifficultyName(difficulty);
+    }
+
+    public List<Work> findByPubLanguageName(String pubLanguage) {
+        return workRepository.findByPubLanguageName(pubLanguage);
+    }
+
     public Work create(WorkRequest request) {
         ResolvedRefs refs = resolveRefs(request);
 
@@ -98,7 +118,7 @@ public class WorkService {
         work.setAuthor(refs.author());
         work.setGeoType(refs.geoType());
         work.setWorkType(refs.workType());
-        work.setDifficultyLevel(refs.difficulty());
+        work.setDifficulty(refs.difficulty());
         work.setPubLanguage(refs.language());
         return workRepository.save(work);
     }
