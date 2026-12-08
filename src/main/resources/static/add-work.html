@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookboard · Add a work</title>
+<style>
+  :root {
+    --bg: #f6f5f1;
+    --card: #ffffff;
+    --ink: #1f2328;
+    --muted: #6b6f76;
+    --line: #dcd9d1;
+    --accent: #2f5d50;
+    --accent-ink: #ffffff;
+    --warn-bg: #fff6e0;
+    --warn-line: #e3b341;
+    --error-bg: #fdecec;
+    --error-line: #d1495b;
+    --ok-bg: #e9f5ee;
+    --ok-line: #3f8f5f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 0 0 12px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+  label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+  input[type="text"], select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font: inherit;
+    background: #fff;
+  }
+  input[type="text"]:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .field { margin-bottom: 16px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+
+  .author-row { margin-bottom: 8px; }
+  .author-line { display: flex; gap: 8px; align-items: center; }
+  .author-line .num { width: 18px; color: var(--muted); font-size: 13px; text-align: right; }
+  .author-line input { flex: 1; }
+  .author-note {
+    margin: 6px 0 0 26px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-line);
+  }
+  .author-note .suggestions { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .author-note label.confirm { display: flex; gap: 6px; align-items: center; font-weight: 400; margin: 8px 0 0; font-size: 13px; }
+
+  button {
+    font: inherit;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: #fff;
+    padding: 7px 12px;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--muted); }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); padding: 9px 18px; font-weight: 600; }
+  button.primary:disabled { opacity: .6; cursor: default; }
+  button.chip { padding: 3px 10px; border-radius: 999px; font-size: 13px; }
+  button.icon { padding: 4px 9px; color: var(--muted); }
+  button.link { border: none; background: none; color: var(--accent); padding: 0; }
+
+  .banner { padding: 10px 12px; border-radius: 6px; margin-bottom: 16px; font-size: 14px; }
+  .banner.error { background: var(--error-bg); border: 1px solid var(--error-line); }
+  .banner.ok { background: var(--ok-bg); border: 1px solid var(--ok-line); }
+  .actions { display: flex; gap: 12px; align-items: center; margin-top: 8px; }
+  .hint { color: var(--muted); font-size: 13px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+  .empty { color: var(--muted); font-style: italic; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Add a work</h1>
+  <p class="sub">Saves to Bookboard through <code>POST /api/books</code>.</p>
+
+  <div id="load-error" class="banner error" hidden></div>
+
+  <form id="work-form" class="card" novalidate>
+    <div id="form-message" class="banner" hidden></div>
+
+    <div class="field">
+      <label for="title">Title</label>
+      <input type="text" id="title" required autocomplete="off">
+    </div>
+
+    <div class="field">
+      <label>Authors <span class="hint">(in credited order)</span></label>
+      <div id="authors"></div>
+      <button type="button" id="add-author" class="link">+ Add co-author</button>
+    </div>
+
+    <div class="grid">
+      <div class="field">
+        <label for="geoType">Geo type</label>
+        <select id="geoType" required></select>
+      </div>
+      <div class="field">
+        <label for="workType">Work type</label>
+        <select id="workType" required></select>
+      </div>
+      <div class="field">
+        <label for="difficulty">Difficulty</label>
+        <select id="difficulty" required></select>
+      </div>
+      <div class="field">
+        <label for="pubLanguage">Publication language</label>
+        <select id="pubLanguage" required></select>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="primary" id="submit">Save work</button>
+      <label class="hint" style="display:flex;gap:6px;align-items:center;font-weight:400;margin:0">
+        <input type="checkbox" id="keep-metadata" checked> Keep dropdown choices after saving
+      </label>
+    </div>
+  </form>
+
+  <section class="card">
+    <h2>Works in the database</h2>
+    <table>
+      <thead><tr><th>Title</th><th>Authors</th><th>Type</th><th>Geo</th><th>Difficulty</th><th>Language</th></tr></thead>
+      <tbody id="works"></tbody>
+    </table>
+  </section>
+
+  <datalist id="author-list"></datalist>
+</main>
+
+<script>
+const API = { metadata: "/api/metadata", works: "/api/books" };
+
+let knownAuthors = [];          // exact names from the database
+let authorsByKey = new Map();   // normalized name -> exact name
+
+// ---------- name matching ----------
+
+// Lowercase, strip accents and everything but letters/digits, so that
+// "Charlotte Brontë", "charlotte bronte" and "H. P. Lovecraft" / "H.P. Lovecraft" compare equal.
+function normalize(name) {
+  return name.normalize("NFD").replace(/[̀-ͯ]/g, "")
+             .toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function lastWord(name) {
+  const words = name.normalize("NFD").replace(/[̀-ͯ]/g, "")
+                    .toLowerCase().replace(/[^a-z0-9 ]/g, " ").trim().split(/\s+/);
+  return words[words.length - 1] || "";
+}
+
+function levenshtein(a, b) {
+  const prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let diag = prev[0];
+    prev[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const tmp = prev[j];
+      prev[j] = Math.min(prev[j] + 1, prev[j - 1] + 1, diag + (a[i - 1] === b[j - 1] ? 0 : 1));
+      diag = tmp;
+    }
+  }
+  return prev[b.length];
+}
+
+// Returns { exact } for a known author, { canonical } when only spelling/case/accents differ,
+// or { suggestions } (possibly empty) for an unknown name.
+function checkAuthor(name) {
+  if (knownAuthors.includes(name)) return { exact: name };
+  const key = normalize(name);
+  if (authorsByKey.has(key)) return { canonical: authorsByKey.get(key) };
+
+  const maxDistance = Math.max(2, Math.floor(key.length * 0.25));
+  const surname = lastWord(name);
+  const suggestions = knownAuthors
+    .map(known => ({ known, distance: levenshtein(key, normalize(known)) }))
+    .filter(({ known, distance }) =>
+      distance <= maxDistance || (surname.length > 2 && lastWord(known) === surname))
+    .sort((a, b) => a.distance - b.distance)
+    .slice(0, 3)
+    .map(s => s.known);
+  return { suggestions };
+}
+
+// ---------- author rows ----------
+
+const authorsEl = document.getElementById("authors");
+
+function addAuthorRow(value = "") {
+  const row = document.createElement("div");
+  row.className = "author-row";
+  row.innerHTML = `
+    <div class="author-line">
+      <span class="num"></span>
+      <input type="text" list="author-list" autocomplete="off" placeholder="Start typing an author">
+      <button type="button" class="icon" title="Move up">↑</button>
+      <button type="button" class="icon" title="Remove">✕</button>
+    </div>
+    <div class="author-note" hidden></div>`;
+  const input = row.querySelector("input");
+  input.value = value;
+  input.addEventListener("input", () => renderAuthorNote(row));
+  input.addEventListener("change", () => renderAuthorNote(row));
+  const [upBtn, removeBtn] = row.querySelectorAll("button");
+  upBtn.addEventListener("click", () => {
+    if (row.previousElementSibling) authorsEl.insertBefore(row, row.previousElementSibling);
+    renumber();
+  });
+  removeBtn.addEventListener("click", () => {
+    if (authorsEl.children.length > 1) row.remove(); else { input.value = ""; renderAuthorNote(row); }
+    renumber();
+  });
+  authorsEl.appendChild(row);
+  renumber();
+  return row;
+}
+
+function renumber() {
+  [...authorsEl.children].forEach((row, i) => {
+    row.querySelector(".num").textContent = i + 1;
+    row.querySelector('button[title="Move up"]').disabled = i === 0;
+  });
+}
+
+function renderAuthorNote(row) {
+  const input = row.querySelector("input");
+  const note = row.querySelector(".author-note");
+  const name = input.value.trim();
+  row.dataset.confirmedNew = "";
+  if (!name) { note.hidden = true; return; }
+
+  const result = checkAuthor(name);
+  if (result.exact) { note.hidden = true; return; }
+
+  note.hidden = false;
+  note.innerHTML = "";
+  if (result.canonical) {
+    note.append(`Matches existing author “${result.canonical}” apart from spelling or accents. `);
+    note.append(useButton(row, result.canonical, "Use that"));
+    return;
+  }
+
+  const msg = document.createElement("div");
+  msg.textContent = `“${name}” isn't an existing author.` +
+    (result.suggestions.length ? " Did you mean:" : "");
+  note.append(msg);
+  if (result.suggestions.length) {
+    const box = document.createElement("div");
+    box.className = "suggestions";
+    result.suggestions.forEach(s => box.append(useButton(row, s, s)));
+    note.append(box);
+  }
+  const confirm = document.createElement("label");
+  confirm.className = "confirm";
+  confirm.innerHTML = `<input type="checkbox"><span></span>`;
+  confirm.querySelector("span").textContent = `Yes, create a new author named “${name}”`;
+  confirm.querySelector("input").addEventListener("change", e => {
+    row.dataset.confirmedNew = e.target.checked ? "yes" : "";
+  });
+  note.append(confirm);
+}
+
+function useButton(row, name, label) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "chip";
+  b.textContent = label;
+  b.addEventListener("click", () => {
+    row.querySelector("input").value = name;
+    renderAuthorNote(row);
+  });
+  return b;
+}
+
+document.getElementById("add-author").addEventListener("click", () => {
+  addAuthorRow().querySelector("input").focus();
+});
+
+// ---------- loading data ----------
+
+function fillSelect(id, values) {
+  const select = document.getElementById(id);
+  const current = select.value;
+  select.innerHTML = `<option value="">Choose…</option>` +
+    values.map(v => `<option>${escapeHtml(v)}</option>`).join("");
+  if (values.includes(current)) select.value = current;
+}
+
+async function loadMetadata() {
+  const res = await fetch(API.metadata);
+  if (!res.ok) throw new Error(`GET ${API.metadata} returned ${res.status}`);
+  const m = await res.json();
+  knownAuthors = m.authors;
+  authorsByKey = new Map(m.authors.map(a => [normalize(a), a]));
+  document.getElementById("author-list").innerHTML =
+    m.authors.map(a => `<option value="${escapeHtml(a)}">`).join("");
+  fillSelect("geoType", m.geoTypes);
+  fillSelect("workType", m.workTypes);
+  fillSelect("difficulty", m.difficulties);
+  fillSelect("pubLanguage", m.languages);
+}
+
+async function loadWorks() {
+  const tbody = document.getElementById("works");
+  const res = await fetch(API.works);
+  if (!res.ok) {
+    tbody.innerHTML = `<tr><td colspan="6" class="empty">Couldn't load works (${res.status}).</td></tr>`;
+    return;
+  }
+  const works = await res.json();
+  tbody.innerHTML = works.length
+    ? works.map(w => `<tr>
+        <td>${escapeHtml(w.title)}</td>
+        <td>${escapeHtml(w.authorNames.join(", "))}</td>
+        <td>${escapeHtml(w.workTypeName)}</td>
+        <td>${escapeHtml(w.geoTypeName)}</td>
+        <td>${escapeHtml(w.difficultyName)}</td>
+        <td>${escapeHtml(w.pubLanguageName)}</td></tr>`).join("")
+    : `<tr><td colspan="6" class="empty">No works yet.</td></tr>`;
+}
+
+// ---------- submitting ----------
+
+const form = document.getElementById("work-form");
+const message = document.getElementById("form-message");
+
+function showMessage(kind, text) {
+  message.className = `banner ${kind}`;
+  message.textContent = text;
+  message.hidden = false;
+}
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  message.hidden = true;
+
+  const title = document.getElementById("title").value.trim();
+  const rows = [...authorsEl.children];
+  rows.forEach(renderAuthorNoteKeepingConfirm);
+  const authorNames = rows.map(r => r.querySelector("input").value.trim()).filter(Boolean);
+  const fields = ["geoType", "workType", "difficulty", "pubLanguage"];
+  const values = Object.fromEntries(fields.map(f => [f, document.getElementById(f).value]));
+
+  const problems = [];
+  if (!title) problems.push("a title");
+  if (!authorNames.length) problems.push("at least one author");
+  fields.forEach(f => { if (!values[f]) problems.push(document.querySelector(`label[for="${f}"]`).textContent.toLowerCase()); });
+  if (problems.length) return showMessage("error", `Please add ${problems.join(", ")}.`);
+
+  if (new Set(authorNames).size !== authorNames.length) {
+    return showMessage("error", "The same author is listed twice.");
+  }
+  const unconfirmed = rows.filter(r => {
+    const name = r.querySelector("input").value.trim();
+    return name && !checkAuthor(name).exact && r.dataset.confirmedNew !== "yes";
+  });
+  if (unconfirmed.length) {
+    unconfirmed[0].querySelector("input").focus();
+    return showMessage("error",
+      "Some authors aren't in the database yet. Pick a suggestion or tick the box to create them.");
+  }
+
+  const body = {
+    title,
+    authorNames,
+    geoTypeName: values.geoType,
+    workTypeName: values.workType,
+    difficultyName: values.difficulty,
+    pubLanguageName: values.pubLanguage,
+  };
+
+  const submit = document.getElementById("submit");
+  submit.disabled = true;
+  try {
+    const res = await fetch(API.works, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      let detail = `${res.status} ${res.statusText}`;
+      try { const p = await res.json(); if (p.detail) detail = p.detail; } catch {}
+      return showMessage("error", `Couldn't save: ${detail}`);
+    }
+    const work = await res.json();
+    showMessage("ok", `Saved “${work.title}” by ${work.authorNames.join(", ")} (id ${work.id}).`);
+    resetForm();
+    await Promise.all([loadMetadata(), loadWorks()]);
+  } catch (err) {
+    showMessage("error", `Couldn't reach the server: ${err.message}`);
+  } finally {
+    submit.disabled = false;
+  }
+});
+
+// Re-check each author before saving, without losing a ticked "create new" box
+function renderAuthorNoteKeepingConfirm(row) {
+  const confirmed = row.dataset.confirmedNew;
+  const name = row.querySelector("input").value.trim();
+  renderAuthorNote(row);
+  if (confirmed === "yes" && name && !checkAuthor(name).exact) {
+    row.dataset.confirmedNew = "yes";
+    const box = row.querySelector(".author-note input[type=checkbox]");
+    if (box) box.checked = true;
+  }
+}
+
+function resetForm() {
+  document.getElementById("title").value = "";
+  authorsEl.innerHTML = "";
+  addAuthorRow();
+  if (!document.getElementById("keep-metadata").checked) {
+    ["geoType", "workType", "difficulty", "pubLanguage"].forEach(f => document.getElementById(f).value = "");
+  }
+  document.getElementById("title").focus();
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+// ---------- start ----------
+
+addAuthorRow();
+Promise.all([loadMetadata(), loadWorks()]).catch(err => {
+  const el = document.getElementById("load-error");
+  el.textContent = `Couldn't load form options: ${err.message}. Is the app running?`;
+  el.hidden = false;
+});
+</script>
+</body>
+</html>
