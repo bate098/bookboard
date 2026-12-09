@@ -1,0 +1,64 @@
+# The Spring Boot app: two identical pods, replaced automatically if one dies
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookboard
+  namespace: bookboard
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: bookboard
+  template:
+    metadata:
+      labels:
+        app: bookboard
+    spec:
+      containers:
+        - name: bookboard
+          # Local image from `docker build` / `docker compose build`; with Colima's
+          # Docker runtime the cluster sees it directly, so no registry is needed
+          image: bookboard:0.1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:postgresql://postgres:5432/bookboard
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom:
+                secretKeyRef: { name: db-credentials, key: username }
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: db-credentials, key: password }
+          # Gives Spring Boot + Flyway up to 150s to start before the other probes count
+          startupProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8080 }
+            periodSeconds: 5
+            failureThreshold: 30
+          # Failing liveness = pod is restarted
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8080 }
+            periodSeconds: 10
+          # Failing readiness = pod gets no traffic until it passes again
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: 8080 }
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 250m, memory: 512Mi }
+            limits: { memory: 768Mi }
+---
+# One stable address that spreads requests across the app pods.
+# Reach it from your Mac with:
+#   kubectl -n bookboard port-forward svc/bookboard 8080:8080
+apiVersion: v1
+kind: Service
+metadata:
+  name: bookboard
+  namespace: bookboard
+spec:
+  selector:
+    app: bookboard
+  ports:
+    - port: 8080
+      targetPort: 8080

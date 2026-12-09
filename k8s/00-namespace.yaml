@@ -1,0 +1,6 @@
+# Everything for bookboard lives in this namespace.
+# `kubectl delete namespace bookboard` removes all of it in one go.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: bookboard

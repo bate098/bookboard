@@ -45,10 +45,16 @@ dependencies {
     mockitoAgent('org.mockito:mockito-core') { transitive = false }
 }
 
+// Read DB_PASSWORD from the environment, falling back to the gitignored .env file
+def dotenv = new Properties()
+if (file('.env').exists()) {
+    file('.env').withInputStream { dotenv.load(it) }
+}
+
 flyway {
     url = 'jdbc:postgresql://localhost:5432/bookboard'
     user = 'bookboard'
-    password = 'secret'
+    password = System.getenv('DB_PASSWORD') ?: dotenv.getProperty('DB_PASSWORD')
     cleanDisabled = false
 }
 
