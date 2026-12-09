@@ -9,6 +9,18 @@ services:
       - "5432:5432"
     volumes:
       - bookboard-data:/var/lib/postgresql/data
+  app:
+    build: .
+    image: bookboard:0.1
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bookboard
+      SPRING_DATASOURCE_USERNAME: bookboard
+      SPRING_DATASOURCE_PASSWORD: secret
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 volumes:
   bookboard-data:
